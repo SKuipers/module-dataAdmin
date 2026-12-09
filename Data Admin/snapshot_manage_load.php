@@ -19,6 +19,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 use Gibbon\Forms\Form;
 use Gibbon\Domain\System\SettingGateway;
+use Gibbon\Filesystem\FileValidator;
 
 // Module Bootstrap
 require __DIR__ . '/module.php';
@@ -55,10 +56,9 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/snapshot_manage
         $snapshotFolder = $container->get(SettingGateway::class)->getSettingByScope('Data Admin', 'exportSnapshotsFolderLocation');
         $snapshotFolder = '/' . trim($snapshotFolder, '/ ');
 
-        $snapshotFolderPath = $session->get('absolutePath') . '/uploads' . $snapshotFolder;
-        $filepath = $snapshotFolderPath . '/' . $filename;
+        $filepath = FileValidator::resolveStoredPath($session->get('absolutePath'), 'uploads'.$snapshotFolder.'/'.$filename);
 
-        if (!file_exists($filepath)) {
+        if ($filepath === null) {
             echo "<div class='error'>";
             echo __("The specified record cannot be found.");
             echo "</div>";
