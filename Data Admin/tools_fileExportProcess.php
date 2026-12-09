@@ -19,7 +19,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Gibbon\Domain\System\SettingGateway;
-use Gibbon\Contracts\Filesystem\FileHandler;
+use Gibbon\Filesystem\FileValidator;
 
 // Gibbon Bootstrap
 include __DIR__ . '/../../gibbon.php';
@@ -74,7 +74,7 @@ if (isActionAccessible($guid, $connection2, '/modules/Data Admin/tools_fileExpor
         $exportPathStudent = $exportPathFormGroup . '/'. $studentID;
 
         $photoName = $student['username'] . '_'.$student['surname'].', '. $student['preferredName'] . '.jpg';
-        $photoPath = $container->get(FileHandler::class)->resolveStoredPath((string) $absolutePath, (string) ($student['image_240'] ?? ''));
+        $photoPath = FileValidator::resolveStoredPath($absolutePath, $student['image_240'] ?? '');
         $destinationPath = $exportPathStudent . '/'. $photoName;
 
         if ($photoPath !== null) {
@@ -112,7 +112,7 @@ if (isActionAccessible($guid, $connection2, '/modules/Data Admin/tools_fileExpor
 
         foreach ($reports as $report) {
             $reportName = $student['username'] . '_'.$report['schoolYear'] . ' - '.$report['reportIdentifier'].'.pdf';
-            $reportPath = $container->get(FileHandler::class)->resolveStoredPath((string) $absolutePath, trim((string) ($report['archivePath'] ?? ''), '/').'/'.ltrim((string) ($report['filePath'] ?? ''), '/'));
+            $reportPath = FileValidator::resolveStoredPath($absolutePath, trim($report['archivePath'] ?? '', '/').'/'.ltrim($report['filePath'] ?? '', '/'));
             $destinationPath = $exportPathStudent . '/'. $reportName;
 
             if ($reportPath !== null) {
@@ -150,7 +150,7 @@ if (isActionAccessible($guid, $connection2, '/modules/Data Admin/tools_fileExpor
 
         foreach ($documents as $document) {
             $documentName = $student['username'] . '_'.$document['description'].'.pdf';
-            $documentPath = $container->get(FileHandler::class)->resolveStoredPath((string) $absolutePath, (string) ($document['filePath'] ?? ''));
+            $documentPath = FileValidator::resolveStoredPath($absolutePath, $document['filePath'] ?? '');
             $destinationPath = $exportPathStudent . '/'. $documentName;
 
             if ($documentPath !== null) {

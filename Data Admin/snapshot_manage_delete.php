@@ -19,7 +19,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 use Gibbon\Forms\Prefab\DeleteForm;
 use Gibbon\Domain\System\SettingGateway;
-use Gibbon\Contracts\Filesystem\FileHandler;
+use Gibbon\Filesystem\FileValidator;
 
 // Module Bootstrap
 require __DIR__ . '/module.php';
@@ -36,16 +36,17 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/snapshot_manage
     }
     
     //Check if file exists
-    $filename = basename(str_replace('\\', '/', (string) ($_GET['file'] ?? '')));
+    $filename=(isset($_GET["file"]))? $_GET["file"] : '' ;
     
     if ($filename=="") {
         echo "<div class='error'>" ;
         echo __("You have not specified one or more required parameters.") ;
         echo "</div>" ;
     } else {
-        $snapshotFolder = trim(str_replace('\\', '/', (string) $container->get(SettingGateway::class)->getSettingByScope('Data Admin', 'exportSnapshotsFolderLocation')), '/ ');
-        $relativePath = 'uploads'.($snapshotFolder === '' ? '' : '/'.$snapshotFolder).'/'.$filename;
-        $filepath = $container->get(FileHandler::class)->resolveStoredPath((string) $session->get('absolutePath'), $relativePath);
+        $snapshotFolder = $container->get(SettingGateway::class)->getSettingByScope('Data Admin', 'exportSnapshotsFolderLocation');
+        $snapshotFolder = '/'.trim($snapshotFolder, '/ ');
+
+        $filepath = FileValidator::resolveStoredPath($session->get('absolutePath'), 'uploads'.$snapshotFolder.'/'.$filename);
 
         if ($filepath === null) {
             echo "<div class='error'>" ;
