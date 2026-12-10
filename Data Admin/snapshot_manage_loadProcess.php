@@ -18,6 +18,7 @@ along with this program. If not, see <http://www.gnu.org/licenses/>.
 */
 
 use Gibbon\Domain\System\SettingGateway;
+use Gibbon\Filesystem\FileValidator;
 
 // Gibbon Bootstrap
 include __DIR__ . '/../../gibbon.php';
@@ -25,7 +26,7 @@ include __DIR__ . '/../../gibbon.php';
 // Module Bootstrap
 require __DIR__ . '/module.php';
 
-$filename=(isset($_GET["file"]))? $_GET["file"] : '' ;
+$filename = basename($_GET['file'] ?? '');
 
 $URL=$session->get('absoluteURL') . "/index.php?q=/modules/" . getModuleName($_POST["address"]) . "/snapshot_manage_load.php&file=$filename" ;
 $URLDelete=$session->get('absoluteURL') . "/index.php?q=/modules/" . getModuleName($_POST["address"]) . "/snapshot_manage.php" ;
@@ -40,10 +41,9 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/snapshot_manage
     $snapshotFolder = $container->get(SettingGateway::class)->getSettingByScope('Data Admin', 'exportSnapshotsFolderLocation');
     $snapshotFolder = '/'.trim($snapshotFolder, '/ ');
 
-    $snapshotFolderPath = $session->get('absolutePath').'/uploads'.$snapshotFolder;
-    $filepath = $snapshotFolderPath.'/'.$filename;
+    $filepath = FileValidator::resolveStoredPath($session->get('absolutePath'), 'uploads'.$snapshotFolder.'/'.$filename);
 
-    if (!file_exists($filepath)) {
+    if ($filepath === null) {
         $URL.="&return=error1" ;
         header("Location: {$URL}");
         exit;
