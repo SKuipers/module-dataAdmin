@@ -39,9 +39,7 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/snapshot_manage
     //Proceed!
     //Check if file exists
     $snapshotFolder = $container->get(SettingGateway::class)->getSettingByScope('Data Admin', 'exportSnapshotsFolderLocation');
-    $snapshotFolder = '/'.trim($snapshotFolder, '/ ');
-
-    $filepath = FileValidator::resolveStoredPath($session->get('absolutePath'), 'uploads'.$snapshotFolder.'/'.$filename);
+    $filepath = FileValidator::resolveStoredPath($session->get('absolutePath'), FileValidator::trimPath('uploads', ($snapshotFolder ?? '').'/'.$filename));
 
     if ($filepath === null) {
         $URL.="&return=error1" ;

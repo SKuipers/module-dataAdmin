@@ -109,7 +109,7 @@ if (isActionAccessible($guid, $connection2, '/modules/Data Admin/tools_fileExpor
 
         foreach ($reports as $report) {
             $reportName = $student['username'] . '_'.$report['schoolYear'] . ' - '.$report['reportIdentifier'].'.pdf';
-            $reportPath = FileValidator::resolveStoredPath($absolutePath, trim($report['archivePath'] ?? '', '/').'/'.ltrim($report['filePath'] ?? '', '/'));
+            $reportPath = FileValidator::resolveStoredPath($absolutePath, FileValidator::trimPath($report['archivePath'] ?? '', $report['filePath'] ?? ''));
             $destinationPath = $exportPathStudent . '/'. $reportName;
 
             if ($reportPath !== null) {
