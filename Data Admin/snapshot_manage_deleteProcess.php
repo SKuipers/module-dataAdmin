@@ -26,7 +26,8 @@ include __DIR__ . '/../../gibbon.php';
 // Module Bootstrap
 require __DIR__ . '/module.php';
 
-$filename = basename($_GET['file'] ?? '');
+$file = $_GET['file'] ?? '';
+$filename = is_string($file) ? basename($file) : '';
 
 $URL=$session->get('absoluteURL') . "/index.php?q=/modules/" . getModuleName($_POST["address"]) . "/snapshot_manage_delete.php&file=$filename" ;
 $URLDelete=$session->get('absoluteURL') . "/index.php?q=/modules/" . getModuleName($_POST["address"]) . "/snapshot_manage.php" ;

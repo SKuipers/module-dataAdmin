@@ -21,6 +21,7 @@ use Gibbon\Data\ImportType;
 use Gibbon\Module\DataAdmin\DatabaseTools;
 use Gibbon\Domain\System\SettingGateway;
 use Gibbon\Data\PasswordPolicy;
+use Gibbon\Forms\PersonalDataFieldSettings;
 
 // Module Bootstrap
 require __DIR__ . '/module.php';
@@ -43,7 +44,8 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/records_manage.
     // Get a list of available import options
     $settingGateway = $container->get(SettingGateway::class);
     $passwordPolicy = $container->get(PasswordPolicy::class);
-    $importTypeList = ImportType::loadImportTypeList($settingGateway, $passwordPolicy, $pdo, false);
+    $personalDataFields = $container->get(PersonalDataFieldSettings::class);
+    $importTypeList = ImportType::loadImportTypeList($settingGateway, $passwordPolicy, $personalDataFields, $pdo, false);
 
 
     // Get the unique tables used
@@ -51,7 +53,7 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/records_manage.
     foreach ($importTypeList as $importTypeName => $importType) {
         $modes = $importType->getDetail('modes');
 
-        if ((isset($modes['export']) && $modes['export'] == true) && $modes['update'] == true && $modes['insert'] == true) {
+        if ((isset($modes['export']) && $modes['export'] == true) && (isset($modes['update']) && $modes['update'] == true) && (isset($modes['insert']) && $modes['insert'] == true)) {
             $importTables[$importTypeName] = $importType;
         }
     }
