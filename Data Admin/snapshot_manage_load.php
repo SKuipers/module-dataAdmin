@@ -47,7 +47,7 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/snapshot_manage
     
     //Check if file exists
     $filename = (isset($_GET["file"])) ? $_GET["file"] : '';
-    if ($filename == "") {
+    if (!is_string($filename) || $filename == "") {
         echo "<div class='error'>";
         echo __("You have not specified one or more required parameters.");
         echo "</div>";

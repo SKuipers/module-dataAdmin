@@ -25,6 +25,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use Gibbon\Data\PasswordPolicy;
+use Gibbon\Forms\PersonalDataFieldSettings;
 
 // Increase max execution time, as this stuff gets big
 ini_set('max_execution_time', 7200);
@@ -48,19 +49,18 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/export_run.php"
 
     $settingGateway = $container->get(SettingGateway::class);
     $passwordPolicy = $container->get(PasswordPolicy::class);
+    $personalDataFields = $container->get(PersonalDataFieldSettings::class);
 
     // Get the importType information
-    $type = (isset($_GET['type']))? $_GET['type'] : '';
-    $importType = ImportType::loadImportType($type, $settingGateway, $passwordPolicy, $pdo);
+    $type = $_GET['type'] ?? '';
+    $importType = ImportType::loadImportType($type, $settingGateway, $passwordPolicy, $personalDataFields, $pdo);
 
-    if ($importType->isImportAccessible($guid, $connection2) == false) {
-        $URL .= '&return=error0';
-        header("Location: {$URL}");
-        exit;
-    } elseif (empty($importType) || !$importType->isValid()) {
-        $URL .= '&return=error1';
-        header("Location: {$URL}");
-        exit;
+    if (empty($importType)) {
+        echo Format::alert(__('Your request failed because your inputs were invalid.'));
+        return;
+    } elseif (!$importType->isValid()) {
+        echo Format::alert(__('There was an error reading the file {value}.', ['value' => $type]));
+        return;
     }
 
     function escapeIdentifier($text)
@@ -72,21 +72,8 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/export_run.php"
 
     $checkUserPermissions = $settingGateway->getSettingByScope('Data Admin', 'enableUserLevelPermissions');
 
-
     if ($checkUserPermissions == 'Y' && $importType->isImportAccessible($guid, $connection2) == false) {
-        echo "<div class='error'>" ;
-        echo __('You do not have access to this action.') ;
-        echo "</div>" ;
-        return;
-    } elseif (empty($importType)) {
-        echo "<div class='error'>" ;
-        echo __('Your request failed because your inputs were invalid.') ;
-        echo "</div>" ;
-        return;
-    } elseif (!$importType->isValid()) {
-        echo "<div class='error'>";
-        echo __('There was an error reading the file {value}.', ['value' => $type]);
-        echo "<br/></div>";
+        echo Format::alert(__('You do not have access to this action.'));
         return;
     }
     $excel = new Spreadsheet();

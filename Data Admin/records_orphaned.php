@@ -21,6 +21,7 @@ use Gibbon\Data\ImportType;
 use Gibbon\Module\DataAdmin\DatabaseTools;
 use Gibbon\Domain\System\SettingGateway;
 use Gibbon\Data\PasswordPolicy;
+use Gibbon\Forms\PersonalDataFieldSettings;
 
 // Module Bootstrap
 require __DIR__ . '/module.php';
@@ -43,11 +44,22 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/records_orphane
     $databaseTools = new DatabaseTools($session, $pdo);
 
     // Get the importType information
-    $type = (isset($_GET['type']))? $_GET['type'] : '';
+    $type = $_GET['type'] ?? '';
+
+    if (empty($type)) {
+        $page->addError(__('You have not specified one or more required parameters.'));
+        return;
+    }
 
     $settingGateway = $container->get(SettingGateway::class);
     $passwordPolicy = $container->get(PasswordPolicy::class);
-    $importType = ImportType::loadImportType($type, $settingGateway, $passwordPolicy, $pdo);
+    $personalDataFields = $container->get(PersonalDataFieldSettings::class);
+    $importType = ImportType::loadImportType($type, $settingGateway, $passwordPolicy, $personalDataFields, $pdo);
+
+    if (empty($importType)) {
+        $page->addError(__('The specified record cannot be found.'));
+        return;
+    }
 
     $orphanedRecords = $databaseTools->getOrphanedRecords($importType);
 
@@ -65,7 +77,7 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/records_orphane
         }
     }
 
-    if (count($orphanedRecords)<1) {
+    if (!is_array($orphanedRecords) || count($orphanedRecords)<1) {
         echo "<div class='error'>" ;
         echo __("There are no records to display.") ;
         echo "</div>" ;
