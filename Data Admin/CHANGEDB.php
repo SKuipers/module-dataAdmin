@@ -191,3 +191,8 @@ CREATE TABLE `dataAdminExportLog` (`exportLogID` int(10) unsigned zerofill NOT N
 $count++;
 $sql[$count][0]="1.10.00" ;
 $sql[$count][1]="";
+
+//v1.10.01
+$count++;
+$sql[$count][0]="1.10.01" ;
+$sql[$count][1]="";
