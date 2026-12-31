@@ -46,8 +46,13 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/records_orphane
     // Get the importType information
     $type = $_GET['type'] ?? '';
 
-    if (empty($type)) {
+    if (!is_string($type) || empty($type)) {
         $page->addError(__('You have not specified one or more required parameters.'));
+        return;
+    }
+
+    if (basename($type) !== $type) {
+        $page->addError(__('The specified record cannot be found.'));
         return;
     }
 

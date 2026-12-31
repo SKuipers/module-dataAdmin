@@ -1,5 +1,8 @@
 CHANGELOG
 =========
+## [1.10.01] 2026-12-31
+- Fixed import type checks on Manage Records and export pages
+
 ## [1.10.00] 2026-12-10
 - Fixed stored upload path checks before reading or deleting files
 

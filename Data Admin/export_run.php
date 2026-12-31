@@ -53,6 +53,10 @@ if (isActionAccessible($guid, $connection2, "/modules/Data Admin/export_run.php"
 
     // Get the importType information
     $type = $_GET['type'] ?? '';
+    if (!is_string($type) || basename($type) !== $type) {
+        echo Format::alert(__('Your request failed because your inputs were invalid.'));
+        return;
+    }
     $importType = ImportType::loadImportType($type, $settingGateway, $passwordPolicy, $personalDataFields, $pdo);
 
     if (empty($importType)) {
