@@ -1,5 +1,8 @@
 CHANGELOG
 =========
+## [1.10.02] 2027-01-02
+- Checked stored file paths before reading files
+
 ## [1.10.01] 2026-12-31
 - Fixed import type checks on Manage Records and export pages
 

@@ -20,7 +20,7 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 /**
  * Sets version information
  */
-$moduleVersion="1.10.01";
+$moduleVersion="1.10.02";
 $coreVersion = '31.0.00';
 
 $phpVersionRequired="7.3.0";
